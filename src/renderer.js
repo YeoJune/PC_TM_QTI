@@ -256,8 +256,14 @@ async function processImages() {
   const questionCount = parseInt(
     document.getElementById("questionCount").value
   );
+  const choiceCountInput = document.getElementById("choiceCount");
+  if (!choiceCountInput.reportValidity()) {
+    return;
+  }
+
   const config = {
     timeLimit: parseInt(document.getElementById("timeLimit").value),
+    choiceCount: choiceCountInput.valueAsNumber,
     shuffleChoices: document.getElementById("shuffleChoices").checked,
     questionCount: questionCount || undefined,
   };

@@ -13,9 +13,8 @@ class FileUtils {
     let number = 1;
 
     while (true) {
-      const questionImage = `${name}${String(number).padStart(2, "0")}${
-        this.config.questionSuffix
-      }.png`;
+      const imagePrefix = `${name}${String(number).padStart(2, "0")}`;
+      const questionImage = `${imagePrefix}${this.config.questionSuffix}.png`;
       const questionPath = path.join(inputDir, questionImage);
 
       if (!(await this.fileExists(questionPath))) {
@@ -24,10 +23,7 @@ class FileUtils {
 
       const choices = [];
       for (const choiceNum of this.config.choicePattern) {
-        const choiceImage = `${name}${String(number).padStart(
-          2,
-          "0"
-        )}${choiceNum}.png`;
+        const choiceImage = `${imagePrefix}${choiceNum}.png`;
         const choicePath = path.join(inputDir, choiceImage);
 
         if (await this.fileExists(choicePath)) {
@@ -36,6 +32,10 @@ class FileUtils {
       }
 
       if (choices.length) {
+        const firstChoice = `${imagePrefix}${this.config.choicePattern[0]}.png`;
+        if (choices[0] !== firstChoice) {
+          throw new Error(`${number}번 문제의 첫 번째 선지 이미지가 없습니다.`);
+        }
         images.push({
           question: questionImage,
           choices,

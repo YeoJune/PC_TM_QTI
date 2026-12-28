@@ -90,14 +90,27 @@ class XMLBuilder {
       this.config.points_possible.toString()
     );
 
-    // Generate and add answer IDs
-    const answerIds = Array(4)
-      .fill()
-      .map(() => Math.floor(Math.random() * 10000));
+    const firstChoiceId = Math.floor(Math.random() * 10000);
+    const choices = image.choices.map((file, index) => ({
+      file,
+      id: String((firstChoiceId + index) % 10000),
+    }));
+    const correctChoiceId = choices[this.config.correct_answer_index].id;
+
+    if (this.config.shuffleChoices ?? this.config.shuffle_answers) {
+      for (let index = choices.length - 1; index > 0; index--) {
+        const randomIndex = Math.floor(Math.random() * (index + 1));
+        [choices[index], choices[randomIndex]] = [
+          choices[randomIndex],
+          choices[index],
+        ];
+      }
+    }
+
     this._addMetadataField(
       metadata,
       "original_answer_ids",
-      answerIds.join(",")
+      choices.map(({ id }) => id).join(",")
     );
 
     // Add unique assessment question identifier
@@ -123,17 +136,8 @@ class XMLBuilder {
 
     const renderChoice = responseLid.ele("render_choice");
 
-    // Add choices
-    image.choices.forEach((choice, idx) => {
-      const choiceId = answerIds[idx].toString();
-      this._addChoice(renderChoice, choice, choiceId);
-    });
-
-    // Add scoring info
-    this._addScoringInfo(
-      item,
-      answerIds[this.config.correct_answer_index].toString()
-    );
+    choices.forEach(({ file, id }) => this._addChoice(renderChoice, file, id));
+    this._addScoringInfo(item, correctChoiceId);
   }
 
   _addChoice(renderChoice, choice, choiceId) {

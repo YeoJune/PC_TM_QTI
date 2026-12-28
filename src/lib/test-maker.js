@@ -9,10 +9,22 @@ const { CONSTANTS } = require("../config/constants");
 
 class TestMaker {
   constructor(config = {}) {
+    const { choiceCount } = config;
+    // 접미사 9는 문제 이미지에 사용한다.
+    if (
+      choiceCount !== undefined &&
+      (!Number.isInteger(choiceCount) || choiceCount < 1 || choiceCount > 9)
+    ) {
+      throw new Error("선지 개수는 1~9 사이의 정수여야 합니다.");
+    }
+
     this.config = {
       mediaDir: process.env.MEDIA_DIR || "업로드 된 미디어",
       questionSuffix: process.env.QUESTION_SUFFIX || "9",
-      choicePattern: JSON.parse(process.env.CHOICE_PATTERN || "[0,1,2,3]"),
+      choicePattern:
+        choiceCount === undefined
+          ? JSON.parse(process.env.CHOICE_PATTERN || "[0,1,2,3,4,5]")
+          : Array.from({ length: choiceCount }, (_, index) => index),
       tempDir: process.env.TEMP_DIR || "./temp",
       timeLimit: CONSTANTS.DEFAULT_SETTINGS.time_limit,
       pointsPerQuestion: CONSTANTS.DEFAULT_SETTINGS.points_possible,
