@@ -12,15 +12,15 @@
   "author": "",
   "license": "ISC",
   "devDependencies": {
-    "electron": "^28.0.0",
-    "electron-builder": "^24.9.1",
-    "rimraf": "^5.0.5"
+    "electron": "^41.7.1",
+    "electron-builder": "^26.18.0",
+    "rimraf": "^6.1.6"
   },
   "dependencies": {
     "archiver": "^5.3.1",
     "electron-store": "^8.1.0",
-    "uuid": "^9.0.0",
-    "xmlbuilder2": "^3.1.1"
+    "uuid": "^14.0.3",
+    "xmlbuilder2": "^4.1.0"
   },
   "build": {
     "appId": "com.problemtestmaker.app",
